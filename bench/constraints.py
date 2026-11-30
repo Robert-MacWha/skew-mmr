@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compiles the skew-MMR and leanIMT membership circuits at every size with `circom --O2` and
+"""Compiles the skew-MMR, leanIMT, and LazyTower membership circuits at every size with `circom --O2` and
 writes their constraint counts to `results/constraints.csv`. Needs `pnpm install` in `packages/`."""
 
 import csv
@@ -14,11 +14,12 @@ REPO = BENCH.parent
 MODULES = REPO / "packages" / "node_modules"
 
 CIRCUITS = {
-    # A skew-MMR with `t` trees holds 2^(t+1) - t - 2 members.
     "skew-mmr": (f'include "{REPO}/circuits/inclusion.circom";\ncomponent main = SkewMmrInclusion({{}});',
                  range(2, 33), lambda t: 2 ** (t + 1) - t - 2),
     "leanimt": (f'include "{MODULES}/@zk-kit/binary-merkle-root.circom/src/binary-merkle-root.circom";\n'
                 "component main = BinaryMerkleRoot({});", range(1, 33), lambda d: 2**d),
+    "lazytower": (f'include "{MODULES}/@zk-kit/lazytower.circom/circuits/lazytower-hash-chain.circom";\n'
+                  "component main = LazyTowerHashChain({}, 4, 4);", range(2, 17), lambda h: 4 * (4**h - 1) // 3),
 }
 
 

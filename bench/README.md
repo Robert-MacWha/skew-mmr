@@ -1,18 +1,20 @@
 # Skew-MMR Benchmarks
 
-Skew-MMR benchmarks for compute, gas, and constraint compared with zk-kit's [leanIMT](https://github.com/zk-kit/zk-kit.solidity/tree/main/packages/lean-imt) and [IMT](https://github.com/zk-kit/zk-kit/tree/main/packages/imt).
+Skew-MMR benchmarks for compute, gas, and constraints.
+
+- [leanIMT](https://github.com/zk-kit/zk-kit.solidity/tree/main/packages/lean-imt)
+- [IMT](https://github.com/zk-kit/zk-kit/tree/main/packages/imt)
+- [LazyTower](https://github.com/zk-kit/zk-kit.solidity/tree/main/packages/lazytower)
 
 ## Insert gas
 
-Gas for each insert into an empty tree, as a full transaction (`forge test --isolate`). Both use the original Poseidon from `poseidon-solidity`: `PoseidonT4` for skew-MMR and `PoseidonT3` for leanIMT.
+Gas to insert one member. Uses the original Poseidon implementation from `poseidon-solidity`.
 
 ![Insert gas vs members](results/insert_gas.svg)
 
-Skew-MMR hashes once per insert, so its cost stays flat. LeanIMT updates every level, so its cost grows with the number of members.
-
 ## Proof constraints
 
-Circom constraints (`--O2`) for skew-MMR's [`inclusion.circom`](../circuits/inclusion.circom) and zk-kit's `binary-merkle-root` (used by leanIMT and IMT). Each size uses the smallest circuit that holds it.
+Circom constraints for skew-MMR's [`inclusion.circom`](../circuits/inclusion.circom), zk-kit's `binary-merkle-root` (used by leanIMT and IMT), and zk-kit's `LazyTowerHashChain` with width 4.
 
 ![Constraints vs members](results/constraints_vs_members.svg)
 
@@ -20,7 +22,7 @@ Circom constraints (`--O2`) for skew-MMR's [`inclusion.circom`](../circuits/incl
 
 ## JS performance
 
-[tinybench](https://github.com/tinylibs/tinybench) over 1,024 iterations using `@zk-kit/imt`, `@zk-kit/lean-imt`, [`packages/`](../packages), and `poseidon-lite`.
+[tinybench](https://github.com/tinylibs/tinybench) using `@zk-kit/imt`, `@zk-kit/lean-imt`, `@zk-kit/lazytower`, [`packages/`](../packages), and `poseidon-lite`.
 
 ![JS insert time vs members](results/perf_js_insert.svg)
 

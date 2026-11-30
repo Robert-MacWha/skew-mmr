@@ -4,7 +4,7 @@ install:
     cd contracts && pnpm install
     cd packages && pnpm install
 
-# Publish each package whose package.json version is not yet on npm (e.g. `just publish --dry-run`)
+# Publish each package whose package.json version is not yet on npm (`just publish --dry-run`)
 publish *flags:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -19,14 +19,14 @@ publish *flags:
         (cd "$dir" && pnpm publish {{flags}})
     done
 
-# Compare skew-MMR with zk-kit's trees; see bench/README.md
+# Compare skew-MMR with zk-kit's trees. See bench/README.md
 bench: install
     cd contracts && forge test --mc LeanImtComparison --isolate
     cd packages && pnpm bench
     python3 bench/constraints.py
     python3 bench/plot.py
 
-# Check the Lean proofs of the skew-MMR circuit, and its model against arkworks; see lean/README.md
+# Check the Lean proofs of the skew-MMR circuit, and its model against arkworks. See lean/README.md
 lean:
     cd lean && lake build
     mkdir -p crates/target/lean-traces

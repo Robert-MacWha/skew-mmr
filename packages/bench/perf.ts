@@ -1,15 +1,13 @@
-/**
- * Times insert, prove and verify for skew-MMR, zk-kit's LeanIMT and zk-kit's IMT with tinybench.
- */
 import { writeFileSync } from "node:fs";
 import { performance } from "node:perf_hooks";
 
 import { IMT } from "@zk-kit/imt";
+import { LazyTowerHashChainProofBuilder } from "@zk-kit/lazytower";
 import { LeanIMT } from "@zk-kit/lean-imt";
 import { poseidon2 } from "poseidon-lite";
 import { Bench } from "tinybench";
 
-import { SkewMmr, poseidonHasher, verify } from "../src/index.ts";
+import { SkewMmr, poseidonHasher } from "../src/index.ts";
 
 const MEMBERS = 1_024;
 
@@ -18,10 +16,6 @@ interface Subject {
   reset(): void;
   fit(): void;
   insert(): void;
-  /** Proves the middle member. */
-  prove(): void;
-  /** Proves the middle member, untimed, and returns a function that verifies the proof. */
-  verifier(): () => boolean;
 }
 
 function binaryImt(): Subject {
@@ -37,11 +31,6 @@ function binaryImt(): Subject {
       if (tree.leaves.length === 2 ** depth) tree = new IMT(poseidon2, ++depth, 0, 2, tree.leaves);
     },
     insert: () => tree.insert(1n),
-    prove: () => tree.createProof(tree.leaves.length >> 1),
-    verifier: () => {
-      const proof = tree.createProof(tree.leaves.length >> 1);
-      return () => tree.verifyProof(proof);
-    },
   };
 }
 
@@ -52,13 +41,21 @@ function leanImt(): Subject {
     reset: () => {
       tree = new LeanIMT((a, b) => poseidon2([a, b]));
     },
-    fit: () => {},
+    fit: () => { },
     insert: () => tree.insert(1n),
-    prove: () => tree.generateProof(tree.size >> 1),
-    verifier: () => {
-      const proof = tree.generateProof(tree.size >> 1);
-      return () => tree.verifyProof(proof);
+  };
+}
+
+function lazyTower(): Subject {
+  let tower: ReturnType<typeof LazyTowerHashChainProofBuilder>;
+  return {
+    name: "LazyTower",
+    // H and W match the contract.
+    reset: () => {
+      tower = LazyTowerHashChainProofBuilder(24, 4, (a: bigint, b: bigint) => poseidon2([a, b]));
     },
+    fit: () => { },
+    insert: () => tower.add(1n),
   };
 }
 
@@ -69,46 +66,25 @@ function skewMmr(): Subject {
     reset: () => {
       mmr = new SkewMmr(poseidonHasher, 64);
     },
-    fit: () => {},
+    fit: () => { },
     insert: () => mmr.append(1n),
-    prove: () => mmr.prove(mmr.len() >> 1),
-    verifier: () => {
-      const proof = mmr.prove(mmr.len() >> 1);
-      return () => verify(poseidonHasher, proof);
-    },
   };
 }
 
 const bench = new Bench({ time: 0, iterations: MEMBERS });
 const inserts: Record<string, number[]> = {};
 
-for (const s of [skewMmr(), leanImt(), binaryImt()]) {
+for (const s of [skewMmr(), leanImt(), binaryImt(), lazyTower()]) {
   const times: number[] = (inserts[s.name] = []);
-  const grow = () => {
-    s.fit();
-    s.insert();
-  };
-  let check: () => boolean;
-
-  bench
-    .add(
-      `${s.name},Insert`,
-      () => {
-        const t = performance.now();
-        s.insert();
-        times.push(performance.now() - t);
-      },
-      { beforeAll: s.reset, beforeEach: s.fit },
-    )
-    .add(`${s.name},GenerateProof`, () => s.prove(), { beforeAll: s.reset, beforeEach: grow })
-    .add(`${s.name},VerifyProof`, () => check(), {
-      beforeAll: s.reset,
-      beforeEach: () => {
-        grow();
-        check = s.verifier();
-        if (!check()) throw new Error(`${s.name}: proof rejected`);
-      },
-    });
+  bench.add(
+    `${s.name},Insert`,
+    () => {
+      const t = performance.now();
+      s.insert();
+      times.push(performance.now() - t);
+    },
+    { beforeAll: s.reset, beforeEach: s.fit },
+  );
 }
 
 await bench.run();
@@ -116,7 +92,5 @@ await bench.run();
 const names = Object.keys(inserts);
 const rows = [`members,${names.join(",")}`];
 for (let i = 0; i < MEMBERS; i++) rows.push([i + 1, ...names.map((n) => inserts[n]![i]!.toFixed(5))].join(","));
-rows.push("", "structure,function,mean_ms");
-for (const task of bench.tasks) rows.push(`${task.name},${task.result!.mean.toFixed(5)}`);
-writeFileSync(new URL("../../bench/results/perf-js.csv", import.meta.url), rows.join("\n") + "\n");
+writeFileSync(new URL("../../bench/results/perf-js-insert.csv", import.meta.url), rows.join("\n") + "\n");
 console.table(bench.tasks.map((t) => ({ task: t.name, "mean ms": t.result!.mean })));

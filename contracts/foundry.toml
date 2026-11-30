@@ -4,6 +4,7 @@ out = "out"
 libs = ["lib"]
 remappings = [
     "forge-std/=node_modules/forge-std/src/",
+    "lazytower/=node_modules/lazytower/contracts/",
     "lean-imt/=node_modules/lean-imt/",
     "poseidon-solidity/=node_modules/poseidon-solidity/",
 ]

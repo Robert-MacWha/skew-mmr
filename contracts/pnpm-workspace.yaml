@@ -1,0 +1,2 @@
+allowBuilds:
+  lazytower.sol@https://codeload.github.com/zk-kit/zk-kit.solidity/tar.gz/d76931cf9db5d342df57a9e859b62e9e9b6aace0#path:/packages/lazytower: false
