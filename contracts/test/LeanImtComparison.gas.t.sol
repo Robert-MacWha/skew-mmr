@@ -2,6 +2,7 @@
 pragma solidity ^0.8.33;
 
 import {Test} from "forge-std/Test.sol";
+import {LazyTowerHashChain, LazyTowerHashChainData} from "lazytower/LazyTowerHashChain.sol";
 import {InternalLeanIMT, LeanIMTData} from "lean-imt/InternalLeanIMT.sol";
 import {PoseidonT4} from "poseidon-solidity/PoseidonT4.sol";
 
@@ -33,6 +34,16 @@ contract LeanImtPoseidon is IInsert {
     }
 }
 
+contract LazyTowerPoseidon is IInsert {
+    using LazyTowerHashChain for LazyTowerHashChainData;
+
+    LazyTowerHashChainData internal tower;
+
+    function insert(uint256 item) external {
+        tower.add(item);
+    }
+}
+
 /// @dev Writes the gas of each insert into an empty tree to `bench/results/gas-<name>.csv`.
 contract LeanImtComparisonGasTest is Test {
     uint256 constant MEMBERS = 1_024;
@@ -43,6 +54,10 @@ contract LeanImtComparisonGasTest is Test {
 
     function test_leanImt_gas() public {
         run("leanimt", new LeanImtPoseidon());
+    }
+
+    function test_lazyTower_gas() public {
+        run("lazytower", new LazyTowerPoseidon());
     }
 
     function run(string memory name, IInsert target) internal {

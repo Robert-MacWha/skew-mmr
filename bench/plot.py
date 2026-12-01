@@ -11,7 +11,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 RESULTS = Path(__file__).resolve().parent / "results"
-COLORS = {"skew-MMR": "#2a78d6", "leanIMT": "#eb6834", "IMT": "#1baf7a"}
+COLORS = {"skew-MMR": "#2a78d6", "leanIMT": "#eb6834", "IMT": "#1baf7a", "LazyTower": "#9b4fd1"}
 INK = "#0b0b0b"
 BUCKET = 32
 
@@ -54,7 +54,7 @@ def plot_bucketed(ax, values: list[float], label: str) -> None:
 
 
 gas = {label: [int(r["gas"]) for r in read(f"gas-{name}.csv")]
-       for label, name in [("skew-MMR", "skew-mmr"), ("leanIMT", "leanimt")]}
+       for label, name in [("skew-MMR", "skew-mmr"), ("leanIMT", "leanimt"), ("LazyTower", "lazytower")]}
 fig, ax = plt.subplots(figsize=(7.5, 4.2))
 for label, values in gas.items():
     plot_bucketed(ax, values, label)
@@ -64,7 +64,7 @@ save(fig, ax, "insert_gas", f"Insert gas (mean of each {BUCKET}; shading = minâ€
 
 circuits = read("constraints.csv")
 by_structure = {label: [r for r in circuits if r["structure"] == name]
-                for label, name in [("skew-MMR", "skew-mmr"), ("leanIMT", "leanimt")]}
+                for label, name in [("skew-MMR", "skew-mmr"), ("leanIMT", "leanimt"), ("LazyTower", "lazytower")]}
 
 
 def smallest_fit(label: str, members: int) -> int:
@@ -89,13 +89,10 @@ for label, rows in by_structure.items():
 ax.set(xlabel="log2(capacity)", ylabel="Constraints", ylim=(0, None))
 save(fig, ax, "constraints_vs_capacity", "Proof constraints vs capacity")
 
-perf = (RESULTS / "perf-js.csv").read_text().split("\n\n")
-inserts = list(csv.DictReader(perf[0].splitlines()))
-means = {(r["structure"], r["function"]): float(r["mean_ms"])
-         for r in csv.DictReader(perf[1].splitlines())}
+js_inserts = read("perf-js-insert.csv")
 fig, ax = plt.subplots(figsize=(7.5, 4.2))
 for label in COLORS:
-    plot_bucketed(ax, [float(r[label]) for r in inserts], label)
+    plot_bucketed(ax, [float(r[label]) for r in js_inserts], label)
 ax.set(xlabel="Members", ylabel="ms per insert", xlim=(0, 1_024), ylim=(0, None))
 save(fig, ax, "perf_js_insert", f"JS insert time (mean of each {BUCKET}; shading = minâ€“max)")
 
@@ -105,6 +102,5 @@ for n in [128, 256, 512, 1_024]:
 print("Constraints, smallest circuit that fits")
 for n in [10, 100, 500, 1_000, 1_024]:
     print(f"  {n:>5}: " + "  ".join(f"{label} {smallest_fit(label, n):,}" for label in by_structure))
-print("JS mean ms")
-for fn in ["Insert", "GenerateProof", "VerifyProof"]:
-    print(f"  {fn}: " + "  ".join(f"{label} {means[(label, fn)]:.4g}" for label in COLORS))
+print("JS mean insert ms")
+print("  " + "  ".join(f"{label} {mean(float(r[label]) for r in js_inserts):.4g}" for label in COLORS))

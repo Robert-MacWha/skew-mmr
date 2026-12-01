@@ -51,6 +51,8 @@
     "@types/node": "^24.0.0",
     "@zk-kit/binary-merkle-root.circom": "2.0.0",
     "@zk-kit/imt": "2.0.0-beta.8",
+    "@zk-kit/lazytower": "0.0.1",
+    "@zk-kit/lazytower.circom": "0.0.1",
     "@zk-kit/lean-imt": "2.2.5",
     "circom_tester": "^0.0.20",
     "circomlib": "^2.0.5",

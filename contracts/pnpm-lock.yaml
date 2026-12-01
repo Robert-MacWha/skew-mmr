@@ -11,6 +11,9 @@ importers:
       forge-std:
         specifier: github:foundry-rs/forge-std#v1.16.2
         version: https://codeload.github.com/foundry-rs/forge-std/tar.gz/bf647bd6046f2f7da30d0c2bf435e5c76a780c1b
+      lazytower:
+        specifier: github:zk-kit/zk-kit.solidity#d76931cf9db5d342df57a9e859b62e9e9b6aace0&path:/packages/lazytower
+        version: lazytower.sol@https://codeload.github.com/zk-kit/zk-kit.solidity/tar.gz/d76931cf9db5d342df57a9e859b62e9e9b6aace0#path:/packages/lazytower
       lean-imt:
         specifier: npm:@zk-kit/lean-imt.sol@2.0.1
         version: '@zk-kit/lean-imt.sol@2.0.1'
@@ -27,6 +30,10 @@ packages:
     resolution: {gitHosted: true, integrity: sha512-oHf+awjQrrLSzWgSdQv6exE1+0cmCHIxGGmzQJ9pX5F/pEQq1yHGwfkd++cC1lF7z9edarEX8GgHL5nq3MaF8A==, tarball: https://codeload.github.com/foundry-rs/forge-std/tar.gz/bf647bd6046f2f7da30d0c2bf435e5c76a780c1b}
     version: 1.16.2
 
+  lazytower.sol@https://codeload.github.com/zk-kit/zk-kit.solidity/tar.gz/d76931cf9db5d342df57a9e859b62e9e9b6aace0#path:/packages/lazytower:
+    resolution: {gitHosted: true, integrity: sha512-J5GRaLPgULmSGLTq+sz5Qp8fZCnLgfe7QW3Dwr9HahuoRAp1fWrBkkGfBh34aBB7rO77jDUJyjFUnPJl6lkDnw==, path: /packages/lazytower, tarball: https://codeload.github.com/zk-kit/zk-kit.solidity/tar.gz/d76931cf9db5d342df57a9e859b62e9e9b6aace0}
+    version: 0.0.0
+
   poseidon-solidity@0.0.5:
     resolution: {integrity: sha512-NzrvSwHzvZgT4hvg2GyGqeR+UOU/eLSEt4wAoXEua+VaR7NTKKwx1X9bPlh1VMBEVEno+IWvkRBbidFGzTeAqQ==}
 
@@ -37,5 +44,9 @@ snapshots:
       poseidon-solidity: 0.0.5
 
   forge-std@https://codeload.github.com/foundry-rs/forge-std/tar.gz/bf647bd6046f2f7da30d0c2bf435e5c76a780c1b: {}
+
+  lazytower.sol@https://codeload.github.com/zk-kit/zk-kit.solidity/tar.gz/d76931cf9db5d342df57a9e859b62e9e9b6aace0#path:/packages/lazytower:
+    dependencies:
+      poseidon-solidity: 0.0.5
 
   poseidon-solidity@0.0.5: {}

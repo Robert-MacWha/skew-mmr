@@ -17,6 +17,7 @@
   },
   "devDependencies": {
     "forge-std": "github:foundry-rs/forge-std#v1.16.2",
+    "lazytower": "github:zk-kit/zk-kit.solidity#d76931cf9db5d342df57a9e859b62e9e9b6aace0&path:/packages/lazytower",
     "lean-imt": "npm:@zk-kit/lean-imt.sol@2.0.1",
     "poseidon-solidity": "0.0.5"
   }
