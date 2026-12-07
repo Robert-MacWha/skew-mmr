@@ -6,14 +6,18 @@ edition = "2024"
 [features]
 default = ["r1cs"]
 r1cs = ["dep:ark-ff", "dep:ark-r1cs-std", "dep:ark-relations", "dep:tracing"]
+keccak = ["dep:sha3"]
 
 [dependencies]
 ark-ff = { version = "0.6", optional = true }
 ark-r1cs-std = { version = "0.6", optional = true }
 ark-relations = { version = "0.6", optional = true }
+sha3 = { version = "0.11", default-features = false, optional = true }
 tracing = { version = "0.1.44", optional = true }
 
 [dev-dependencies]
+# Enables `keccak` for the tests, so a plain `cargo test` covers `KeccakHasher`.
+skew-mmr = { path = ".", features = ["keccak"] }
 ark-bn254 = "0.6"
 ark-r1cs-trace = { git = "https://github.com/Robert-MacWha/lean-ark-r1cs" }
 ark-std = "0.6"

@@ -10,6 +10,15 @@ skew-MMR is a merkle tree construction that enables efficient membership proofs 
 - [solidity](./contracts/): Solidity accumulator and frontier verifier
 - [lean](./lean/): Lean formalization
 
+## Hashers
+
+The accumulator is generic over its three-input hash. The native implementations ship the hashers that match the contract and the circuit:
+
+| Hash | rust | js | Matches |
+| --- | --- | --- | --- |
+| Keccak-256 | `KeccakHasher`, behind the `keccak` feature | `keccakHasher` | The default `_hash` of `SkewMmrWithHistory`, `keccak256(abi.encode(element, left, right))` |
+| Poseidon | | `poseidonHasher` | `Poseidon(3)` in `circuits/inclusion.circom` |
+
 ## Benchmarks
 
 Comparison with zk-kit's leanIMT and IMT: [bench/](bench/README.md).
