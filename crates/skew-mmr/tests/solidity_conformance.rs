@@ -1,10 +1,10 @@
 use std::error::Error;
 
-use alloy::primitives::{FixedBytes, U256, keccak256};
+use alloy::primitives::{FixedBytes, U256};
 use alloy::providers::ProviderBuilder;
 use alloy::sol;
 use skew_mmr::SkewMmr;
-use skew_mmr::hasher::Hasher;
+use skew_mmr::hasher::KeccakHasher;
 
 sol!(
     #[sol(rpc)]
@@ -13,19 +13,6 @@ sol!(
 );
 
 type Mmr = SkewMmr<42, [u8; 32], KeccakHasher>;
-
-/// Matches `keccak256(abi.encode(element, left, right))` in `SkewMmr.sol`.
-struct KeccakHasher;
-
-impl Hasher<[u8; 32]> for KeccakHasher {
-    fn hash(element: &[u8; 32], left: &[u8; 32], right: &[u8; 32]) -> [u8; 32] {
-        let mut state: [u8; 96] = [0u8; 96];
-        state[0..32].copy_from_slice(element);
-        state[32..64].copy_from_slice(left);
-        state[64..96].copy_from_slice(right);
-        *keccak256(state)
-    }
-}
 
 #[tokio::test]
 async fn rust_and_solidity_agree_after_every_append() -> Result<(), Box<dyn Error>> {
