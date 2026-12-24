@@ -1,0 +1,14 @@
+[package]
+name = "membership"
+version = "0.1.0"
+edition = "2024"
+
+[package.metadata.verus]
+verify = true
+
+[dependencies]
+vstd.workspace = true
+
+# Verified and shipped code must be the same.
+[lints.rust]
+unexpected_cfgs = "forbid"

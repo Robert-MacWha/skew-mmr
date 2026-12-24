@@ -6,6 +6,11 @@
       url = "github:oxalica/rust-overlay";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    verus = {
+      url = "path:./flakes/verus";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.rust-overlay.follows = "rust-overlay";
+    };
   };
 
   outputs =
@@ -14,6 +19,7 @@
       nixpkgs,
       flake-utils,
       rust-overlay,
+      verus,
     }:
     flake-utils.lib.eachDefaultSystem (
       system:
@@ -23,7 +29,8 @@
           overlays = [ rust-overlay.overlays.default ];
         };
 
-        rustToolchain = pkgs.rust-bin.stable."1.98.0".default.override {
+        # Must match the rust version in flakes/verus
+        rustToolchain = pkgs.rust-bin.stable."1.100.1".default.override {
           extensions = [
             "rust-src"
             "llvm-tools"
@@ -46,7 +53,8 @@
               just
               elan
               (python3.withPackages (ps: [ ps.matplotlib ]))
-            ];
+            ]
+            ++ lib.optional (system == "x86_64-linux") verus.packages.${system}.default;
 
             shellHook = "export FOUNDRY_SOLC=${pkgs.solc}/bin/solc";
           };

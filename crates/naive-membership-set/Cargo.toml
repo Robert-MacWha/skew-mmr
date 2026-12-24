@@ -1,0 +1,15 @@
+[package]
+name = "naive-membership-set"
+version = "0.1.0"
+edition = "2024"
+
+[package.metadata.verus]
+verify = true
+
+[dependencies]
+membership.workspace = true
+vstd.workspace = true
+
+# Code must not differ between verified and unverified builds.
+[lints.rust]
+unexpected_cfgs = "forbid"
