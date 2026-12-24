@@ -36,6 +36,7 @@ pub trait Membership: Sized {
     fn verify(c: &Self::Commitment, e: Self::Element, p: &Self::Proof) -> bool;
 }
 
+/// Extension of `Membership` for membership structures that support updating elements.
 pub trait UpdatableMembership: Membership {
     /// Updates the element at the given `index` to the new `element`.
     fn update(&mut self, index: usize, element: Self::Element) -> Result<(), OutOfBounds>;
