@@ -6,12 +6,9 @@ edition = "2024"
 [package.metadata.verus]
 verify = true
 
-[features]
-default = []
-verus = ["dep:vstd"]
-
 [dependencies]
-vstd = { workspace = true, optional = true }
+vstd.workspace = true
 
+# Verified and shipped code must be the same.
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ["cfg(verus_only)"] }
+unexpected_cfgs = "forbid"
