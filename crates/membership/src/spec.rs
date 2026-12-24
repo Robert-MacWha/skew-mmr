@@ -25,8 +25,7 @@ pub trait ExHasher: Sized {
         ensures o == hash_spec::<Self, Self::In, Self::Out>(*i);
 }
 
-/// Implementations define the `spec fn`s through `MembershipSpecImpl`. Callers use them through
-/// `MembershipSpec`.
+/// Implementations define the `spec fn`s through `MembershipSpecImpl`.
 #[verifier::external_trait_specification]
 #[verifier::external_trait_extension(MembershipSpec via MembershipSpecImpl)]
 pub trait ExMembership: Sized {
