@@ -29,7 +29,12 @@ impl Hasher for NaiveHasher {
     }
 }
 
-impl Membership<u64, Option<u64>, Vec<u64>, NaiveHasher> for NaiveMembershipSet {
+impl Membership for NaiveMembershipSet {
+    type Element = u64;
+    type Commitment = Option<u64>;
+    type Proof = Vec<u64>;
+    type Hasher = NaiveHasher;
+
     closed spec fn wf(&self) -> bool {
         true
     }
