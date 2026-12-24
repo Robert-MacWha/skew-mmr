@@ -1,3 +1,7 @@
 [workspace]
 resolver = "3"
-members = ["membership", "skew-mmr"]
+members = ["membership", "naive-membership-set", "skew-mmr"]
+
+[workspace.dependencies]
+membership = { path = "membership" }
+vstd = { version = "=0.0.0-2026-12-20-0236" }

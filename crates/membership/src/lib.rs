@@ -4,7 +4,7 @@ verus! {
 
 pub uninterp spec fn hash_spec<H, In, Out>(i: In) -> Out;
 
-pub trait Hasher {
+pub trait Hasher: Sized {
     type In;
     type Out;
 
@@ -33,13 +33,13 @@ pub trait Membership<E, Commitment, Proof, H: Hasher>: Sized {
             new.wf(),
             new.elements() == Set::empty();
 
-    fn append(&mut self, element: E)
+    fn append(&mut self, element: E) -> (r: Result<(), Full>)
         requires
             old(self).wf(),
-            !old(self).is_full(),
         ensures
             final(self).wf(),
-            final(self).elements() == old(self).elements().insert(element);
+            r is Ok ==> final(self).elements() == old(self).elements().insert(element),
+            r is Err ==> final(self).elements() == old(self).elements();
 
     fn commit(&self) -> (c: Commitment)
         requires self.wf()
@@ -60,4 +60,20 @@ pub trait Membership<E, Commitment, Proof, H: Hasher>: Sized {
                 s.wf() && #[trigger] s.spec_commit() == *c ==> s.elements().contains(e);
 }
 
+pub struct Full;
+
 }
+
+impl std::fmt::Debug for Full {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Full")
+    }
+}
+
+impl std::fmt::Display for Full {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "Full")
+    }
+}
+
+impl std::error::Error for Full {}
