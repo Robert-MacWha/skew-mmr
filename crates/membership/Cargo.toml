@@ -1,0 +1,16 @@
+[package]
+name = "membership"
+version = "0.1.0"
+edition = "2024"
+
+[package.metadata.verus]
+verify = true
+
+[features]
+default = []
+
+[dependencies]
+vstd = { version = "=0.0.0-2026-12-20-0236" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(verus_only)"] }
