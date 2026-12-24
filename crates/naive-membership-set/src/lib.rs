@@ -2,7 +2,7 @@
 
 use std::hash::Hash;
 
-use membership::{Full, Hasher, Membership};
+use membership::{Full, Hasher, Membership, OutOfBounds, UpdatableMembership};
 #[cfg(verus_only)]
 use membership::{MembershipSpec, collision_free, hash_spec};
 #[cfg(verus_only)]
@@ -10,7 +10,7 @@ use vstd::prelude::*;
 
 #[cfg_attr(verus_only, verus_verify)]
 pub struct NaiveMembershipSet {
-    elements: Vec<u64>,
+    leaves: Vec<u64>,
 }
 
 #[cfg_attr(verus_only, verus_verify)]
@@ -41,32 +41,25 @@ impl Membership for NaiveMembershipSet {
     type Hasher = NaiveHasher;
 
     fn new() -> Self {
-        Self {
-            elements: Vec::new(),
-        }
+        Self { leaves: Vec::new() }
     }
 
     #[cfg_attr(verus_only, verus_spec)]
     fn append(&mut self, element: u64) -> Result<(), Full> {
-        self.elements.push(element);
-        #[cfg(verus_only)]
-        proof! {
-            broadcast use vstd::seq_lib::lemma_seq_contains_after_push;
-            assert(self.elements() =~= old(self).elements().insert(element));
-        }
+        self.leaves.push(element);
         Ok(())
     }
 
     fn commit(&self) -> Option<u64> {
-        chain_exec(&self.elements)
+        chain_exec(&self.leaves)
     }
 
-    fn prove(&self, element: u64) -> Option<Vec<u64>> {
-        if !self.elements.contains(&element) {
+    fn prove(&self, index: usize) -> Option<(u64, Vec<u64>)> {
+        if index >= self.leaves.len() {
             return None;
         }
 
-        Some(self.elements.clone())
+        Some((self.leaves[index], self.leaves.clone()))
     }
 
     #[cfg_attr(verus_only, verus_spec)]
@@ -84,12 +77,24 @@ impl Membership for NaiveMembershipSet {
         proof! {
             if ok && collision_free::<NaiveHasher>() {
                 assert forall|s: Self| s.wf() && #[trigger] s.spec_commit() == *commitment
-                    implies s.elements().contains(element) by {
-                    chain_injective(proof.view(), s.elements.view());
+                    implies s.leaves().contains(element) by {
+                    chain_injective(proof.view(), s.leaves.view());
                 }
             }
         }
         ok
+    }
+}
+
+#[cfg_attr(verus_only, verus_verify)]
+impl UpdatableMembership for NaiveMembershipSet {
+    #[cfg_attr(verus_only, verus_spec)]
+    fn update(&mut self, index: usize, element: Self::Element) -> Result<(), OutOfBounds> {
+        if index >= self.leaves.len() {
+            return Err(OutOfBounds);
+        }
+        self.leaves[index] = element;
+        Ok(())
     }
 }
 
@@ -119,6 +124,9 @@ fn chain_exec(v: &Vec<u64>) -> Option<u64> {
 const _: () = membership::assert_verified::<NaiveMembershipSet>();
 
 #[cfg(verus_only)]
+const _: () = membership::assert_updatable_verified::<NaiveMembershipSet>();
+
+#[cfg(verus_only)]
 verus! {
 
 impl membership::MembershipSpecImpl for NaiveMembershipSet {
@@ -126,18 +134,20 @@ impl membership::MembershipSpecImpl for NaiveMembershipSet {
         true
     }
 
-    closed spec fn elements(&self) -> Set<u64> {
-        self.elements.view().to_set()
+    closed spec fn leaves(&self) -> Seq<u64> {
+        self.leaves.view()
     }
 
     closed spec fn spec_commit(&self) -> Option<u64> {
-        chain(self.elements.view())
+        chain(self.leaves.view())
     }
 
     closed spec fn spec_verify(commitment: Option<u64>, element: u64, proof: Vec<u64>) -> bool {
         chain(proof.view()) == commitment && proof.view().contains(element)
     }
 }
+
+impl membership::UpdatableMembershipSpecImpl for NaiveMembershipSet {}
 
 proof fn chain_injective(a: Seq<u64>, b: Seq<u64>)
     requires

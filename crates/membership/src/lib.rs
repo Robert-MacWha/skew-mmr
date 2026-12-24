@@ -29,18 +29,30 @@ pub trait Membership: Sized {
 
     fn commit(&self) -> Self::Commitment;
 
-    /// Proves `element`, or returns `None` if it is not in the set.
-    fn prove(&self, element: Self::Element) -> Option<Self::Proof>;
+    /// Proves the element at the given `index`, or returns `None` if the index cannot be proven.
+    fn prove(&self, index: usize) -> Option<(Self::Element, Self::Proof)>;
 
     /// Returns true only if `e` is in the set that `c` commits to.
     fn verify(c: &Self::Commitment, e: Self::Element, p: &Self::Proof) -> bool;
 }
 
+pub trait UpdatableMembership: Membership {
+    /// Updates the element at the given `index` to the new `element`.
+    fn update(&mut self, index: usize, element: Self::Element) -> Result<(), OutOfBounds>;
+}
+
 pub struct Full;
+pub struct OutOfBounds;
 
 impl std::fmt::Debug for Full {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "Full")
+    }
+}
+
+impl std::fmt::Debug for OutOfBounds {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "OutOfBounds")
     }
 }
 
@@ -50,4 +62,11 @@ impl std::fmt::Display for Full {
     }
 }
 
+impl std::fmt::Display for OutOfBounds {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "OutOfBounds")
+    }
+}
+
 impl std::error::Error for Full {}
+impl std::error::Error for OutOfBounds {}

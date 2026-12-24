@@ -4124,7 +4124,6 @@ dependencies = [
  "criterion",
  "tokio",
  "tracing",
- "vstd",
 ]
 
 [[package]]
