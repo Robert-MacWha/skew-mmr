@@ -11,35 +11,49 @@ pub trait Hasher: Sized {
     fn hash(i: &Self::In) -> Self::Out;
 }
 
-/// A generic trait for cryptographic membership structures.
-///
-/// See `spec.rs` for the guarantees that verified implementations provide.
-/// Implementations should call `assert_verified` so that Verus cannot silently skip them.
-pub trait Membership: Sized {
+pub trait Commit: Sized {
     type Element;
     type Commitment;
-    type Proof;
-    /// Soundness rests entirely on this hash. Ensure it is collision resistant.
+    type Key;
     type Hasher: Hasher;
 
     fn new() -> Self;
-
-    /// Adds `element` to the set, or leaves the set unchanged if it is full.
-    fn append(&mut self, element: Self::Element) -> Result<(), Full>;
-
     fn commit(&self) -> Self::Commitment;
-
-    /// Proves the element at the given `index`, or returns `None` if the index cannot be proven.
-    fn prove(&self, index: usize) -> Option<(Self::Element, Self::Proof)>;
-
-    /// Returns true only if `e` is in the set that `c` commits to.
-    fn verify(c: &Self::Commitment, e: Self::Element, p: &Self::Proof) -> bool;
 }
 
-/// Extension of `Membership` for membership structures that support updating elements.
-pub trait UpdatableMembership: Membership {
-    /// Updates the element at the given `index` to the new `element`.
-    fn update(&mut self, index: usize, element: Self::Element) -> Result<(), OutOfBounds>;
+pub trait Append: Commit {
+    /// Adds `element` to the set, or leaves the set unchanged if it is full.
+    fn append(&mut self, element: Self::Element) -> Result<Self::Key, Full>;
+}
+
+pub trait Insert: Commit {
+    /// Inserts `element` at the given `key`, or leaves the set unchanged if it cannot be inserted.
+    fn insert(&mut self, key: Self::Key, element: Self::Element) -> Result<(), OutOfBounds>;
+}
+
+pub trait Membership: Commit {
+    type Proof;
+
+    /// Proves the element at the given `key`, or returns `None` if the key cannot be proven.
+    fn prove(&self, key: &Self::Key) -> Option<(Self::Element, Self::Proof)>;
+
+    /// Returns true only if `e` is in the set that `c` commits to.
+    fn verify(c: &Self::Commitment, e: &Self::Element, p: &Self::Proof) -> bool;
+}
+
+pub trait KeyedMembership: Commit {
+    type KeyedProof;
+
+    /// Proves the element at the given `key`, or returns `None` if the key cannot be proven.
+    fn prove_at(&self, key: &Self::Key) -> Option<(Self::Element, Self::KeyedProof)>;
+
+    /// Returns true if `e` is in the set that `c` commits to at the given `key`.
+    fn verify_at(
+        c: &Self::Commitment,
+        key: &Self::Key,
+        e: &Self::Element,
+        p: &Self::KeyedProof,
+    ) -> bool;
 }
 
 pub struct Full;
