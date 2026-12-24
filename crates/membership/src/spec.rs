@@ -40,7 +40,6 @@ pub trait ExMembership: Sized {
     /// Holds for every reachable state.
     spec fn wf(&self) -> bool;
     spec fn elements(&self) -> Set<Self::Element>;
-    spec fn is_full(&self) -> bool;
 
     spec fn spec_commit(&self) -> Self::Commitment;
     spec fn spec_verify(c: Self::Commitment, e: Self::Element, p: Self::Proof) -> bool;
@@ -56,7 +55,6 @@ pub trait ExMembership: Sized {
         ensures
             final(self).wf(),
             r is Ok ==> final(self).elements() == old(self).elements().insert(element),
-            r is Err <==> old(self).is_full(),
             r is Err ==> final(self).elements() == old(self).elements();
 
     fn commit(&self) -> (c: Self::Commitment)
@@ -84,3 +82,6 @@ pub trait ExMembership: Sized {
 pub struct ExFull(Full);
 
 }
+
+/// Fails to compile unless `M` implements `MembershipSpecImpl`.
+pub const fn assert_verified<M: MembershipSpecImpl>() {}

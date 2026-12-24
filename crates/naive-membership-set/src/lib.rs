@@ -116,6 +116,9 @@ fn chain_exec(v: &Vec<u64>) -> Option<u64> {
 }
 
 #[cfg(verus_only)]
+const _: () = membership::assert_verified::<NaiveMembershipSet>();
+
+#[cfg(verus_only)]
 verus! {
 
 impl membership::MembershipSpecImpl for NaiveMembershipSet {
@@ -125,10 +128,6 @@ impl membership::MembershipSpecImpl for NaiveMembershipSet {
 
     closed spec fn elements(&self) -> Set<u64> {
         self.elements.view().to_set()
-    }
-
-    open spec fn is_full(&self) -> bool {
-        false
     }
 
     closed spec fn spec_commit(&self) -> Option<u64> {

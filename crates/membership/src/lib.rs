@@ -14,6 +14,7 @@ pub trait Hasher: Sized {
 /// A generic trait for cryptographic membership structures.
 ///
 /// See `spec.rs` for the guarantees that verified implementations provide.
+/// Implementations should call `assert_verified` so that Verus cannot silently skip them.
 pub trait Membership: Sized {
     type Element;
     type Commitment;
