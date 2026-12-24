@@ -56,7 +56,7 @@ pub trait ExMembership: Sized {
         ensures
             final(self).wf(),
             r is Ok ==> final(self).elements() == old(self).elements().insert(element),
-            r is Err ==> old(self).is_full(),
+            r is Err <==> old(self).is_full(),
             r is Err ==> final(self).elements() == old(self).elements();
 
     fn commit(&self) -> (c: Self::Commitment)
