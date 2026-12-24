@@ -19,6 +19,7 @@ pub trait Membership: Sized {
     type Element;
     type Commitment;
     type Proof;
+    /// Soundness rests entirely on this hash. Ensure it is collision resistant.
     type Hasher: Hasher;
 
     fn new() -> Self;
